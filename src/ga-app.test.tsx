@@ -127,9 +127,7 @@ describe("GA application playback, history and layout", () => {
 		fireEvent.click(view.getByRole("button", { name: "開始" }));
 		vi.advanceTimersByTime(1500);
 		const latestBest = bestEver()?.textContent;
-		expect(
-			playback.queryByRole("button", { name: "最新世代に戻る" }),
-		).toBeNull();
+		expect(playback.queryByRole("button", { name: "最新に戻る" })).toBeNull();
 
 		fireEvent.input(
 			view.getByRole("slider", { name: "表示世代のスライダー" }),
@@ -138,27 +136,31 @@ describe("GA application playback, history and layout", () => {
 			},
 		);
 		expect(displayedGeneration(view)).toHaveTextContent(/^第0世代$/);
-		expect(within(summary).getByText("最新は第3世代")).toBeVisible();
+		expect(summary).not.toHaveTextContent("最新");
 		expect(within(summary).getByText("ここまでの最良")).toBeVisible();
 		expect(bestEver()).toHaveTextContent(initialBest ?? "");
 		expect(view.getByRole("status")).toHaveTextContent("実行が完了しました");
-		expect(playback.getByText("第0世代を表示中")).toBeVisible();
-		expect(playback.getByText("最新は第3世代")).toBeVisible();
+		const history = within(
+			playback.getByRole("region", { name: "世代の履歴" }),
+		);
+		expect(history.getByRole("spinbutton", { name: "表示世代" })).toHaveValue(
+			0,
+		);
+		expect(history.getByText("最新 第3世代")).toBeVisible();
 		expect(playback.getByText("実行済み 3 / 3世代")).toBeVisible();
 
-		const showLatest = playback.getByRole("button", { name: "最新世代に戻る" });
+		const showLatest = history.getByRole("button", { name: "最新に戻る" });
 		fireEvent.click(showLatest);
-		expect(showLatest).not.toBeInTheDocument();
+		expect(showLatest).toBeDisabled();
+		expect(showLatest).not.toBeVisible();
 		expect(
 			playback.getByRole("button", { name: "もう一度実行" }),
 		).toHaveFocus();
 		expect(displayedGeneration(view)).toHaveTextContent(/^第3世代$/);
-		expect(summary).not.toHaveTextContent("最新は");
 		expect(within(summary).getByText("ここまでの最良")).toBeVisible();
 		expect(bestEver()).toHaveTextContent(latestBest ?? "");
 		confirmExperimentReset(view);
 		expect(displayedGeneration(view)).toHaveTextContent(/^第0世代$/);
-		expect(summary).not.toHaveTextContent("最新は");
 	});
 
 	test("updates progress immediately for manual steps, fast playback, completion and reset", () => {

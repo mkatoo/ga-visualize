@@ -1,8 +1,6 @@
 import { createSignal, onCleanup, onMount } from "solid-js";
 import { GAVisualization } from "./components/ga-visualization";
-import { GenerationHistory } from "./components/generation-history";
 import { RunControls } from "./components/run-controls";
-import { SpeedControl } from "./components/speed-control";
 import { ControlPanel } from "./control-panel";
 import { FitnessChart } from "./fitness-chart";
 import { createExperimentSettings } from "./hooks/create-experiment-settings";
@@ -117,28 +115,11 @@ export function GAApp() {
 						population={displayedSnapshot().population}
 						bounds={ga().getBounds()}
 						generation={displayedSnapshot().generation}
-						latestGeneration={statistics().generation}
 						averageFitness={displayedSnapshot().averageFitness}
 						bestIndividual={displayedSnapshot().currentBest}
 						bestEver={displayedSnapshot().bestEver}
 						bestEverGeneration={displayedSnapshot().bestEverGeneration}
 						functionType={functionType()}
-						history={
-							<>
-								<GenerationHistory
-									generation={displayedGeneration()}
-									latestGeneration={statistics().generation}
-									onSelect={selectGeneration}
-								/>
-								<details class="speed-settings">
-									<summary class="settings-toggle">実行速度</summary>
-									<SpeedControl
-										animationSpeed={animationSpeed()}
-										onSpeedChange={handleSpeedChange}
-									/>
-								</details>
-							</>
-						}
 						chart={
 							<FitnessChart
 								selectedGeneration={displayedGeneration()}
@@ -163,7 +144,9 @@ export function GAApp() {
 							onStop={stop}
 							onStep={step}
 							onRestart={restart}
+							onSelectGeneration={selectGeneration}
 							onShowLatest={showLatest}
+							onSpeedChange={handleSpeedChange}
 						/>
 					</GAVisualization>
 				</div>

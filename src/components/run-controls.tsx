@@ -1,6 +1,8 @@
 import { onCleanup, onMount, Show } from "solid-js";
 import type { RunStatus } from "../hooks/use-genetic-algorithm";
 import { ProgressDisplay } from "../progress-display";
+import { GenerationHistory } from "./generation-history";
+import { SpeedControl } from "./speed-control";
 
 interface RunControlsProps {
 	isRunning: boolean;
@@ -15,9 +17,14 @@ interface RunControlsProps {
 	onStop: () => void;
 	onStep: () => void;
 	onRestart: () => void;
+	onSelectGeneration: (generation: number) => void;
 	onShowLatest: () => void;
+	onSpeedChange: (interval: number) => void;
 	onFocusInvalidSetting: () => void;
 }
+
+const RESUME_LATEST_LABEL = "最新から再開";
+const STEP_LATEST_LABEL = "最新から1世代進める";
 
 export function RunControls(props: RunControlsProps) {
 	let runControls!: HTMLDivElement;
@@ -56,69 +63,83 @@ export function RunControls(props: RunControlsProps) {
 	return (
 		<div class="run-controls" ref={runControls}>
 			<fieldset class="button-group" aria-label="実行操作">
-				<Show when={props.isViewingHistory}>
-					<div class="run-history">
-						<p>
-							<strong>第{props.displayedGeneration}世代を表示中</strong>
-							<span>最新は第{props.latestGeneration}世代</span>
-						</p>
+				<div class="run-toolbar">
+					<div class="run-buttons">
 						<button
+							ref={primaryButton}
 							type="button"
-							class="btn btn-text"
+							class="btn btn-primary"
+							aria-describedby={
+								props.invalidSettings ? "run-settings-error" : undefined
+							}
+							disabled={!props.isRunning && props.invalidSettings}
 							onClick={() => {
-								primaryButton.focus({ preventScroll: true });
-								props.onShowLatest();
+								if (props.isRunning) props.onStop();
+								else if (props.runStatus === "completed") props.onRestart();
+								else props.onStart();
 							}}
 						>
-							最新世代に戻る
+							<span class="run-button-size" aria-hidden="true">
+								{RESUME_LATEST_LABEL}
+							</span>
+							<span>
+								{
+									{
+										ready: "開始",
+										running: "一時停止",
+										paused: props.isViewingHistory
+											? RESUME_LATEST_LABEL
+											: "再開",
+										completed: "もう一度実行",
+									}[props.runStatus]
+								}
+							</span>
+						</button>
+						<button
+							type="button"
+							class="btn btn-secondary"
+							aria-describedby={
+								props.invalidSettings ? "run-settings-error" : undefined
+							}
+							onClick={props.onStep}
+							disabled={
+								props.isRunning ||
+								props.runStatus === "completed" ||
+								props.invalidSettings
+							}
+						>
+							<span class="run-button-size" aria-hidden="true">
+								{STEP_LATEST_LABEL}
+							</span>
+							<span>
+								{props.isViewingHistory ? STEP_LATEST_LABEL : "1世代進める"}
+							</span>
 						</button>
 					</div>
-				</Show>
-				<ProgressDisplay
-					status={props.runStatus}
-					animationSpeed={props.animationSpeed}
-					currentGeneration={props.latestGeneration}
-					totalGenerations={props.generations}
-				/>
-				<div class="run-buttons">
-					<button
-						ref={primaryButton}
-						type="button"
-						class="btn btn-primary"
-						aria-describedby={
-							props.invalidSettings ? "run-settings-error" : undefined
-						}
-						disabled={!props.isRunning && props.invalidSettings}
-						onClick={() => {
-							if (props.isRunning) props.onStop();
-							else if (props.runStatus === "completed") props.onRestart();
-							else props.onStart();
+					<GenerationHistory
+						generation={props.displayedGeneration}
+						latestGeneration={props.latestGeneration}
+						onSelect={props.onSelectGeneration}
+						onShowLatest={() => {
+							primaryButton.focus({ preventScroll: true });
+							props.onShowLatest();
 						}}
-					>
-						{
-							{
-								ready: "開始",
-								running: "一時停止",
-								paused: props.isViewingHistory ? "最新から再開" : "再開",
-								completed: "もう一度実行",
-							}[props.runStatus]
-						}
-					</button>
-					<button
-						type="button"
-						class="btn btn-secondary"
-						aria-describedby={
-							props.invalidSettings ? "run-settings-error" : undefined
-						}
-						onClick={props.onStep}
-						disabled={
-							props.isRunning ||
-							props.runStatus === "completed" ||
-							props.invalidSettings
-						}
-					>
-						{props.isViewingHistory ? "最新から1世代進める" : "1世代進める"}
-					</button>
+					/>
+				</div>
+				<div class="run-progress">
+					<ProgressDisplay
+						status={props.runStatus}
+						animationSpeed={props.animationSpeed}
+						currentGeneration={props.latestGeneration}
+						totalGenerations={props.generations}
+					/>
+					<details class="speed-settings">
+						<summary class="settings-toggle">実行速度</summary>
+						<SpeedControl
+							animationSpeed={props.animationSpeed}
+							onSpeedChange={props.onSpeedChange}
+						/>
+					</details>
 				</div>
 				<Show when={props.invalidSettings}>
 					<div class="run-settings-error">

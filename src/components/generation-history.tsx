@@ -15,10 +15,12 @@ interface GenerationHistoryProps {
 	generation: number;
 	latestGeneration: number;
 	onSelect: (generation: number) => void;
+	onShowLatest: () => void;
 }
 
 export function GenerationHistory(props: GenerationHistoryProps) {
 	const id = createUniqueId();
+	const isViewingHistory = () => props.generation < props.latestGeneration;
 	const field = createNumericDraft({
 		value: () => props.generation,
 		validate: (value) => isIntegerInRange(value, 0, props.latestGeneration),
@@ -53,10 +55,13 @@ export function GenerationHistory(props: GenerationHistoryProps) {
 		setIsEditing(false);
 		props.onSelect(generation);
 		setDraft(String(generation));
-		input.value = String(generation);
 	};
 	return (
-		<section class="generation-history" aria-label="世代の履歴">
+		<section
+			class="generation-history"
+			aria-label="世代の履歴"
+			data-viewing-history={isViewingHistory()}
+		>
 			<div class="generation-controls">
 				<label class="generation-selection" for={`${id}-generation`}>
 					<span>表示世代</span>
@@ -87,16 +92,15 @@ export function GenerationHistory(props: GenerationHistoryProps) {
 							if (event.key === "Escape") cancelDraft();
 						}}
 					/>
-					<span class="generation-latest" aria-hidden="true">
-						/ {props.latestGeneration}
-					</span>
 				</label>
 				<input
 					ref={(input) => {
 						createRenderEffect(() => {
 							// Update the bound first so the browser cannot clamp a new generation to the old maximum.
-							input.max = String(props.latestGeneration);
-							input.value = String(props.generation);
+							const max = String(props.latestGeneration);
+							const value = String(props.generation);
+							if (input.max !== max) input.max = max;
+							if (input.value !== value) input.value = value;
 						});
 					}}
 					class="generation-range"
@@ -109,21 +113,33 @@ export function GenerationHistory(props: GenerationHistoryProps) {
 					aria-valuetext={`第${props.generation}世代、最新は第${props.latestGeneration}世代`}
 					onInput={(event) => selectGeneration(event.currentTarget)}
 				/>
+				<Show when={props.latestGeneration > 0}>
+					<div class="generation-actions">
+						<span class="generation-latest">
+							最新 第{props.latestGeneration}世代
+						</span>
+						<button
+							type="button"
+							class="btn btn-text generation-return"
+							disabled={!isViewingHistory()}
+							style={{ visibility: isViewingHistory() ? undefined : "hidden" }}
+							onClick={() => {
+								props.onShowLatest();
+								cancelDraft();
+							}}
+						>
+							最新に戻る
+						</button>
+					</div>
+				</Show>
 			</div>
 			<Show when={invalidDraft()}>
 				<p class="field-error" id={`${id}-error`}>
 					0〜{props.latestGeneration}の整数を入力してください。
 				</p>
 			</Show>
-			<p id={`${id}-help`}>
-				<Show
-					when={props.generation < props.latestGeneration}
-					fallback="世代を選ぶと一時停止し、その世代の分布と評価値を表示します。"
-				>
-					第{props.generation}
-					世代の履歴を表示しています。探索を続行する場合は、最新の第
-					{props.latestGeneration}世代から続けます。
-				</Show>
+			<p id={`${id}-help`} hidden>
+				世代を選ぶと一時停止し、その世代の分布と評価値を表示します。
 			</p>
 		</section>
 	);

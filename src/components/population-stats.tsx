@@ -33,25 +33,15 @@ function IndividualCoordinates(props: { individual: Individual }) {
 
 interface GenerationSummaryProps {
 	generation: number;
-	latestGeneration?: number;
 	averageFitness: number;
 	bestIndividual: Individual | null;
 	bestEver: Individual | null;
 }
 
 export function GenerationSummary(props: GenerationSummaryProps) {
-	const isViewingHistory = () =>
-		props.generation < (props.latestGeneration ?? props.generation);
 	return (
 		<section class="generation-summary" aria-label="表示中の世代の要約">
-			<div class="summary-header">
-				<h2 class="summary-generation">第{props.generation}世代</h2>
-				<Show when={isViewingHistory()}>
-					<span class="summary-history">
-						最新は第{props.latestGeneration}世代
-					</span>
-				</Show>
-			</div>
+			<h2 class="summary-generation">第{props.generation}世代</h2>
 			<dl class="summary-metrics">
 				<div class="best-individual">
 					<dt>この世代の最良</dt>

@@ -306,7 +306,6 @@ export function FitnessChart(props: FitnessChartProps) {
 						x2={model().x(selectedGeneration())}
 						y1={model().plotTop}
 						y2={model().plotBottom}
-						stroke="#64748b"
 						stroke-dasharray="3 4"
 					/>
 					<g class="chart-labels">
@@ -322,7 +321,9 @@ export function FitnessChart(props: FitnessChartProps) {
 							世代
 						</text>
 					</g>
-					<Show when={preview()}>
+					<Show
+						when={preview()?.generation !== selectedGeneration() && preview()}
+					>
 						{(point) => (
 							<line
 								class="chart-preview-line"

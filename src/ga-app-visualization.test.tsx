@@ -126,7 +126,7 @@ describe("GA application visualization integration", () => {
 		expect(view.getByRole("button", { name: "最新から再開" })).toBeEnabled();
 		expect(renderer.updatePopulation.mock.lastCall?.[0]).toEqual(generationOne);
 		expect(displayedGeneration(view)).toHaveTextContent(/^第1世代$/);
-		expect(within(readout).getByText("最新は第3世代")).toBeVisible();
+		expect(toolbar.getByText("最新 第3世代")).toBeVisible();
 		expect(generationInput).toHaveValue(1);
 		expect(coordinates.textContent).toBe(generationOneCoordinates);
 		expect(coordinates).toBeVisible();
@@ -138,8 +138,8 @@ describe("GA application visualization integration", () => {
 		fireEvent.keyDown(generationInput, { key: "Enter" });
 		expect(slider).toHaveValue("2");
 		expect(displayedGeneration(view)).toHaveTextContent(/^第2世代$/);
-		expect(within(readout).getByText("最新は第3世代")).toBeVisible();
-		fireEvent.click(view.getByRole("button", { name: "最新世代に戻る" }));
+		expect(toolbar.getByText("最新 第3世代")).toBeVisible();
+		fireEvent.click(toolbar.getByRole("button", { name: "最新に戻る" }));
 		expect(slider).toHaveValue("3");
 		expect(generationInput).toHaveValue(3);
 		expect(readout).toHaveTextContent("第3世代");

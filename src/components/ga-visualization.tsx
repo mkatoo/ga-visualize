@@ -31,14 +31,12 @@ interface GAVisualizationProps {
 	population: Individual[];
 	bounds: { min: number; max: number };
 	generation: number;
-	latestGeneration?: number;
 	averageFitness: number;
 	bestIndividual: Individual | null;
 	bestEver?: Individual | null;
 	bestEverGeneration?: number;
 	functionType: FunctionType;
 	children?: JSX.Element;
-	history?: JSX.Element;
 	chart?: JSX.Element;
 }
 
@@ -108,16 +106,15 @@ export function GAVisualization(props: GAVisualizationProps) {
 	onCleanup(() => request++);
 	return (
 		<div class="visualization-panel">
+			<Show when={playback()}>
+				<div class="playback-controls">{playback()}</div>
+			</Show>
 			<GenerationSummary
 				generation={props.generation}
-				latestGeneration={props.latestGeneration}
 				bestIndividual={props.bestIndividual}
 				averageFitness={props.averageFitness}
 				bestEver={props.bestEver ?? props.bestIndividual}
 			/>
-			<Show when={playback()}>
-				<div class="playback-controls">{playback()}</div>
-			</Show>
 			<div
 				class="visualization-content"
 				style={{
@@ -252,9 +249,6 @@ export function GAVisualization(props: GAVisualizationProps) {
 								</Show>
 							</p>
 						</div>
-						<Show when={props.history}>
-							<div class="landscape-history">{props.history}</div>
-						</Show>
 					</div>
 					{props.chart}
 				</div>
