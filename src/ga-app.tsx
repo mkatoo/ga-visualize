@@ -115,6 +115,8 @@ export function GAApp() {
 						population={displayedSnapshot().population}
 						bounds={ga().getBounds()}
 						generation={displayedSnapshot().generation}
+						latestGeneration={statistics().generation}
+						onShowLatest={showLatest}
 						averageFitness={displayedSnapshot().averageFitness}
 						bestIndividual={displayedSnapshot().currentBest}
 						bestEver={displayedSnapshot().bestEver}
@@ -145,7 +147,6 @@ export function GAApp() {
 							onStep={step}
 							onRestart={restart}
 							onSelectGeneration={selectGeneration}
-							onShowLatest={showLatest}
 							onSpeedChange={handleSpeedChange}
 						/>
 					</GAVisualization>

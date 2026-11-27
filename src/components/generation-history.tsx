@@ -15,7 +15,6 @@ interface GenerationHistoryProps {
 	generation: number;
 	latestGeneration: number;
 	onSelect: (generation: number) => void;
-	onShowLatest: () => void;
 }
 
 export function GenerationHistory(props: GenerationHistoryProps) {
@@ -114,23 +113,9 @@ export function GenerationHistory(props: GenerationHistoryProps) {
 					onInput={(event) => selectGeneration(event.currentTarget)}
 				/>
 				<Show when={props.latestGeneration > 0}>
-					<div class="generation-actions">
-						<span class="generation-latest">
-							最新 第{props.latestGeneration}世代
-						</span>
-						<button
-							type="button"
-							class="btn btn-text generation-return"
-							disabled={!isViewingHistory()}
-							style={{ visibility: isViewingHistory() ? undefined : "hidden" }}
-							onClick={() => {
-								props.onShowLatest();
-								cancelDraft();
-							}}
-						>
-							最新に戻る
-						</button>
-					</div>
+					<span class="generation-latest">
+						最新 第{props.latestGeneration}世代
+					</span>
 				</Show>
 			</div>
 			<Show when={invalidDraft()}>

@@ -74,6 +74,9 @@ export function FitnessChart(props: FitnessChartProps) {
 			scale: scale(),
 		}),
 	);
+	const selectionX = () => model().x(selectedGeneration());
+	const selectionLabelOnLeft = () =>
+		model().plotLeft + model().plotWidth - selectionX() < 48;
 	let tap: { pointerId: number; x: number; y: number } | undefined;
 	const cancelTap = () => {
 		tap = undefined;
@@ -181,6 +184,7 @@ export function FitnessChart(props: FitnessChartProps) {
 					<desc id={`${id}-description`}>
 						横軸は世代、縦軸は評価値の{scale() === "linear" ? "線形" : "対数"}
 						目盛です。評価値は小さいほど良い解です。実線は最良評価値、破線は平均評価値を示します。
+						{`表示中の世代は第${selectedGeneration()}世代です。`}
 					</desc>
 					<Show when={model().latestGeneration < model().maxGeneration}>
 						<defs>
@@ -302,12 +306,22 @@ export function FitnessChart(props: FitnessChartProps) {
 					</g>
 					<line
 						class="chart-selection"
-						x1={model().x(selectedGeneration())}
-						x2={model().x(selectedGeneration())}
+						x1={selectionX()}
+						x2={selectionX()}
 						y1={model().plotTop}
 						y2={model().plotBottom}
 						stroke-dasharray="3 4"
 					/>
+					<Show when={selectedGeneration() < model().latestGeneration}>
+						<text
+							class="chart-selection-label"
+							x={selectionX() + (selectionLabelOnLeft() ? -8 : 8)}
+							y={model().plotTop + 17}
+							text-anchor={selectionLabelOnLeft() ? "end" : "start"}
+						>
+							表示中
+						</text>
+					</Show>
 					<g class="chart-labels">
 						<text x={model().plotLeft} y="13" class="axis-label">
 							評価値{scale() === "logarithmic" ? "（対数）" : ""}

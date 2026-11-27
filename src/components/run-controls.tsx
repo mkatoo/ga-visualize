@@ -18,7 +18,6 @@ interface RunControlsProps {
 	onStep: () => void;
 	onRestart: () => void;
 	onSelectGeneration: (generation: number) => void;
-	onShowLatest: () => void;
 	onSpeedChange: (interval: number) => void;
 	onFocusInvalidSetting: () => void;
 }
@@ -28,7 +27,6 @@ const STEP_LATEST_LABEL = "最新から1世代進める";
 
 export function RunControls(props: RunControlsProps) {
 	let runControls!: HTMLDivElement;
-	let primaryButton!: HTMLButtonElement;
 	let mobileQuery: MediaQueryList | undefined;
 	let controlsObserver: ResizeObserver | undefined;
 	const updateControlsHeight = () => {
@@ -66,7 +64,6 @@ export function RunControls(props: RunControlsProps) {
 				<div class="run-toolbar">
 					<div class="run-buttons">
 						<button
-							ref={primaryButton}
 							type="button"
 							class="btn btn-primary"
 							aria-describedby={
@@ -120,10 +117,6 @@ export function RunControls(props: RunControlsProps) {
 						generation={props.displayedGeneration}
 						latestGeneration={props.latestGeneration}
 						onSelect={props.onSelectGeneration}
-						onShowLatest={() => {
-							primaryButton.focus({ preventScroll: true });
-							props.onShowLatest();
-						}}
 					/>
 				</div>
 				<div class="run-progress">

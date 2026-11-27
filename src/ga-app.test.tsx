@@ -117,7 +117,12 @@ describe("GA application playback, history and layout", () => {
 		vi.useFakeTimers();
 		const view = render(() => <GAApp />);
 		const summary = view.getByRole("region", { name: "表示中の世代の要約" });
+		const readout = within(summary);
 		const playback = within(view.getByRole("group", { name: "実行操作" }));
+		const chart = view.getByRole("img", {
+			name: "遺伝的アルゴリズムの評価値推移グラフ",
+		});
+		const latestButtonName = "最新の第3世代に戻る";
 		const bestEver = () => summary.querySelector(".summary-best-ever dd");
 		fireEvent.input(view.getByLabelText("世代数 (1-1000):"), {
 			target: { value: "3" },
@@ -127,7 +132,9 @@ describe("GA application playback, history and layout", () => {
 		fireEvent.click(view.getByRole("button", { name: "開始" }));
 		vi.advanceTimersByTime(1500);
 		const latestBest = bestEver()?.textContent;
-		expect(playback.queryByRole("button", { name: "最新に戻る" })).toBeNull();
+		expect(
+			readout.queryByRole("button", { name: latestButtonName }),
+		).toBeNull();
 
 		fireEvent.input(
 			view.getByRole("slider", { name: "表示世代のスライダー" }),
@@ -136,8 +143,10 @@ describe("GA application playback, history and layout", () => {
 			},
 		);
 		expect(displayedGeneration(view)).toHaveTextContent(/^第0世代$/);
-		expect(summary).not.toHaveTextContent("最新");
-		expect(within(summary).getByText("ここまでの最良")).toBeVisible();
+		expect(readout.getByText("履歴を表示中")).toBeVisible();
+		expect(readout.getByText("ここまでの最良")).toBeVisible();
+		expect(within(chart).getByText("表示中")).toBeVisible();
+		expect(chart).toHaveAccessibleDescription(/表示中の世代は第0世代です/);
 		expect(bestEver()).toHaveTextContent(initialBest ?? "");
 		expect(view.getByRole("status")).toHaveTextContent("実行が完了しました");
 		const history = within(
@@ -149,15 +158,15 @@ describe("GA application playback, history and layout", () => {
 		expect(history.getByText("最新 第3世代")).toBeVisible();
 		expect(playback.getByText("実行済み 3 / 3世代")).toBeVisible();
 
-		const showLatest = history.getByRole("button", { name: "最新に戻る" });
+		const showLatest = readout.getByRole("button", { name: latestButtonName });
 		fireEvent.click(showLatest);
-		expect(showLatest).toBeDisabled();
-		expect(showLatest).not.toBeVisible();
-		expect(
-			playback.getByRole("button", { name: "もう一度実行" }),
-		).toHaveFocus();
+		expect(showLatest).not.toBeInTheDocument();
+		expect(readout.queryByText("履歴を表示中")).toBeNull();
+		expect(within(chart).queryByText("表示中")).toBeNull();
+		expect(chart).toHaveAccessibleDescription(/表示中の世代は第3世代です/);
+		expect(displayedGeneration(view)).toHaveFocus();
 		expect(displayedGeneration(view)).toHaveTextContent(/^第3世代$/);
-		expect(within(summary).getByText("ここまでの最良")).toBeVisible();
+		expect(readout.getByText("ここまでの最良")).toBeVisible();
 		expect(bestEver()).toHaveTextContent(latestBest ?? "");
 		confirmExperimentReset(view);
 		expect(displayedGeneration(view)).toHaveTextContent(/^第0世代$/);

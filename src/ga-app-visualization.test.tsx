@@ -139,9 +139,15 @@ describe("GA application visualization integration", () => {
 		expect(slider).toHaveValue("2");
 		expect(displayedGeneration(view)).toHaveTextContent(/^第2世代$/);
 		expect(toolbar.getByText("最新 第3世代")).toBeVisible();
-		fireEvent.click(toolbar.getByRole("button", { name: "最新に戻る" }));
+		fireEvent.input(generationInput, { target: { value: "99" } });
+		fireEvent.blur(generationInput);
+		expect(generationInput).toHaveAttribute("aria-invalid", "true");
+		fireEvent.click(
+			within(readout).getByRole("button", { name: "最新の第3世代に戻る" }),
+		);
 		expect(slider).toHaveValue("3");
 		expect(generationInput).toHaveValue(3);
+		expect(generationInput).toHaveAttribute("aria-invalid", "false");
 		expect(readout).toHaveTextContent("第3世代");
 		fireEvent.input(generationInput, { target: { value: "99" } });
 		fireEvent.blur(generationInput);

@@ -31,6 +31,8 @@ interface GAVisualizationProps {
 	population: Individual[];
 	bounds: { min: number; max: number };
 	generation: number;
+	latestGeneration?: number;
+	onShowLatest?: () => void;
 	averageFitness: number;
 	bestIndividual: Individual | null;
 	bestEver?: Individual | null;
@@ -111,6 +113,8 @@ export function GAVisualization(props: GAVisualizationProps) {
 			</Show>
 			<GenerationSummary
 				generation={props.generation}
+				latestGeneration={props.latestGeneration}
+				onShowLatest={props.onShowLatest}
 				bestIndividual={props.bestIndividual}
 				averageFitness={props.averageFitness}
 				bestEver={props.bestEver ?? props.bestIndividual}
